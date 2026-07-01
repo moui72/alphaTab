@@ -3,9 +3,11 @@ import { SettingsSerializer } from '@coderline/alphatab/generated/SettingsSerial
 import { ScoreLoader } from '@coderline/alphatab/importer/ScoreLoader';
 import { LayoutMode } from '@coderline/alphatab/LayoutMode';
 import { LogLevel } from '@coderline/alphatab/LogLevel';
+import { BeatSubElement } from '@coderline/alphatab/model/Beat';
 import { Color } from '@coderline/alphatab/model/Color';
 import { Font, FontStyle } from '@coderline/alphatab/model/Font';
 import { JsonConverter } from '@coderline/alphatab/model/JsonConverter';
+import { NoteSubElement } from '@coderline/alphatab/model/Note';
 import type { Score } from '@coderline/alphatab/model/Score';
 import { FingeringMode, NotationElement, NotationMode, TabRhythmMode } from '@coderline/alphatab/NotationSettings';
 import { Settings } from '@coderline/alphatab/Settings';
@@ -115,6 +117,11 @@ describe('JsonConverterTest', () => {
             new Font('copy', 15, FontStyle.Plain)
         );
         expected.display.resources.staffLineColor = new Color(255, 0, 0, 100);
+        expected.display.resources.noteSubElementColors.set(
+            NoteSubElement.StandardNotationNoteHead,
+            new Color(10, 20, 30, 255)
+        );
+        expected.display.resources.beatSubElementColors.set(BeatSubElement.Effects, new Color(40, 50, 60, 255));
         expected.display.padding = [1, 2, 3, 4];
 
         expected.notation.notationMode = NotationMode.SongBook;

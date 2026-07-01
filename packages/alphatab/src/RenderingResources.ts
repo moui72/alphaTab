@@ -1,6 +1,8 @@
 import { EngravingSettings } from '@coderline/alphatab/EngravingSettings';
 import { Color } from '@coderline/alphatab/model/Color';
 import { Font, FontStyle, FontWeight } from '@coderline/alphatab/model/Font';
+import type { NoteSubElement } from '@coderline/alphatab/model/Note';
+import type { BeatSubElement } from '@coderline/alphatab/model/Beat';
 import { ScoreSubElement } from '@coderline/alphatab/model/Score';
 import { NotationElement } from '@coderline/alphatab/NotationSettings';
 
@@ -278,6 +280,22 @@ export class RenderingResources {
      * @json_immutable
      */
     public readonly elementFonts: Map<NotationElement, Font> = new Map<NotationElement, Font>();
+
+    /**
+     * Overrides the default color used for individual {@link NoteSubElement}s.
+     * If a sub-element is not contained in this map, the color falls back to
+     * {@link mainGlyphColor} (or {@link secondaryGlyphColor} for secondary voices) as before.
+     * @since 1.9.0
+     */
+    public readonly noteSubElementColors: Map<NoteSubElement, Color> = new Map<NoteSubElement, Color>();
+
+    /**
+     * Overrides the default color used for individual {@link BeatSubElement}s.
+     * If a sub-element is not contained in this map, the color falls back to
+     * {@link mainGlyphColor} (or {@link secondaryGlyphColor} for secondary voices) as before.
+     * @since 1.9.0
+     */
+    public readonly beatSubElementColors: Map<BeatSubElement, Color> = new Map<BeatSubElement, Color>();
 
     /**
      * The font to use for displaying the numbered music notation in the music sheet.

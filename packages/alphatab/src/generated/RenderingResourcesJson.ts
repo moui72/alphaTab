@@ -6,7 +6,9 @@
 import { EngravingSettingsJson } from "@coderline/alphatab/generated/EngravingSettingsJson";
 import { FontJson } from "@coderline/alphatab/model/Font";
 import { NotationElement } from "@coderline/alphatab/NotationSettings";
+import { NoteSubElement } from "@coderline/alphatab/model/Note";
 import { ColorJson } from "@coderline/alphatab/model/Color";
+import { BeatSubElement } from "@coderline/alphatab/model/Beat";
 /**
  * This public class contains central definitions for controlling the visual appearance.
  * @json
@@ -115,6 +117,20 @@ export interface RenderingResourcesJson {
      * @json_immutable
      */
     elementFonts?: Map<NotationElement | keyof typeof NotationElement | Lowercase<keyof typeof NotationElement>, FontJson>;
+    /**
+     * Overrides the default color used for individual {@link NoteSubElement}s.
+     * If a sub-element is not contained in this map, the color falls back to
+     * {@link mainGlyphColor} (or {@link secondaryGlyphColor} for secondary voices) as before.
+     * @since 1.9.0
+     */
+    noteSubElementColors?: Map<NoteSubElement | keyof typeof NoteSubElement | Lowercase<keyof typeof NoteSubElement>, ColorJson>;
+    /**
+     * Overrides the default color used for individual {@link BeatSubElement}s.
+     * If a sub-element is not contained in this map, the color falls back to
+     * {@link mainGlyphColor} (or {@link secondaryGlyphColor} for secondary voices) as before.
+     * @since 1.9.0
+     */
+    beatSubElementColors?: Map<BeatSubElement | keyof typeof BeatSubElement | Lowercase<keyof typeof BeatSubElement>, ColorJson>;
     /**
      * The font to use for displaying the numbered music notation in the music sheet.
      * @defaultValue `14px Arial, sans-serif`

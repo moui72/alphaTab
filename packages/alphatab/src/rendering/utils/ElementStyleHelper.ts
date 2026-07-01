@@ -164,7 +164,11 @@ export class ElementStyleHelper {
         return undefined;
     }
 
-    private static _beatDefaultColor(res: RenderingResources, _element: BeatSubElement, beat: Beat) {
+    private static _beatDefaultColor(res: RenderingResources, element: BeatSubElement, beat: Beat) {
+        if (res.beatSubElementColors.has(element)) {
+            return res.beatSubElementColors.get(element)!;
+        }
+
         const defaultColor: Color = beat.voice.index === 0 ? res.mainGlyphColor : res.secondaryGlyphColor;
 
         return defaultColor;
@@ -194,7 +198,11 @@ export class ElementStyleHelper {
         return undefined;
     }
 
-    private static _noteDefaultColor(res: RenderingResources, _element: NoteSubElement, note: Note) {
+    private static _noteDefaultColor(res: RenderingResources, element: NoteSubElement, note: Note) {
+        if (res.noteSubElementColors.has(element)) {
+            return res.noteSubElementColors.get(element)!;
+        }
+
         const defaultColor: Color = note.beat.voice.index === 0 ? res.mainGlyphColor : res.secondaryGlyphColor;
 
         return defaultColor;
@@ -210,10 +218,7 @@ export class ElementStyleHelper {
             return undefined;
         }
 
-        const defaultColor: Color =
-            note.beat.voice.index === 0
-                ? canvas.settings.display.resources.mainGlyphColor
-                : canvas.settings.display.resources.secondaryGlyphColor;
+        const defaultColor: Color = ElementStyleHelper._noteDefaultColor(canvas.settings.display.resources, element, note);
 
         return new ElementStyleScope<NoteSubElement>(canvas, element, note.style, defaultColor);
     }

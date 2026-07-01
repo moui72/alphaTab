@@ -9,6 +9,8 @@ import { EngravingSettingsSerializer } from "@coderline/alphatab/generated/Engra
 import { Font } from "@coderline/alphatab/model/Font";
 import { Color } from "@coderline/alphatab/model/Color";
 import { NotationElement } from "@coderline/alphatab/NotationSettings";
+import { NoteSubElement } from "@coderline/alphatab/model/Note";
+import { BeatSubElement } from "@coderline/alphatab/model/Beat";
 /**
  * @internal
  */
@@ -31,6 +33,20 @@ export class RenderingResourcesSerializer {
             o.set("elementfonts", m);
             for (const [k, v] of obj.elementFonts!) {
                 m.set(k.toString(), Font.toJson(v)!);
+            }
+        }
+        {
+            const m = new Map<string, unknown>();
+            o.set("notesubelementcolors", m);
+            for (const [k, v] of obj.noteSubElementColors!) {
+                m.set(k.toString(), Color.toJson(v)!);
+            }
+        }
+        {
+            const m = new Map<string, unknown>();
+            o.set("beatsubelementcolors", m);
+            for (const [k, v] of obj.beatSubElementColors!) {
+                m.set(k.toString(), Color.toJson(v)!);
             }
         }
         o.set("numberednotationfont", Font.toJson(obj.numberedNotationFont)!);
@@ -80,6 +96,16 @@ export class RenderingResourcesSerializer {
             case "elementfonts":
                 JsonHelper.forEach(v, (v, k) => {
                     obj.elementFonts.set(JsonHelper.parseEnum<NotationElement>(k, NotationElement)!, Font.fromJson(v)!);
+                });
+                return true;
+            case "notesubelementcolors":
+                JsonHelper.forEach(v, (v, k) => {
+                    obj.noteSubElementColors.set(JsonHelper.parseEnum<NoteSubElement>(k, NoteSubElement)!, Color.fromJson(v)!);
+                });
+                return true;
+            case "beatsubelementcolors":
+                JsonHelper.forEach(v, (v, k) => {
+                    obj.beatSubElementColors.set(JsonHelper.parseEnum<BeatSubElement>(k, BeatSubElement)!, Color.fromJson(v)!);
                 });
                 return true;
             case "numberednotationfont":
