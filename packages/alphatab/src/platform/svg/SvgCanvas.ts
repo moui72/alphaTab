@@ -51,6 +51,7 @@ export abstract class SvgCanvas implements ICanvas {
 
     public fillRect(x: number, y: number, w: number, h: number): void {
         if (w > 0) {
+            const roleClass = this.getColorRoleClassAttribute();
             // scale=1 fast path: skip the 4 multiplies and use `+` concat to avoid template-literal overhead.
             const s = this.scale;
             if (s === 1) {
@@ -65,9 +66,11 @@ export abstract class SvgCanvas implements ICanvas {
                     h +
                     '" fill="' +
                     this.color.rgba +
-                    '" />\n';
+                    '"' +
+                    roleClass +
+                    ' />\n';
             } else {
-                this.buffer += `<rect x="${x * s}" y="${y * s}" width="${w * s}" height="${h * s}" fill="${this.color.rgba}" />\n`;
+                this.buffer += `<rect x="${x * s}" y="${y * s}" width="${w * s}" height="${h * s}" fill="${this.color.rgba}"${roleClass} />\n`;
             }
         }
     }
@@ -80,6 +83,7 @@ export abstract class SvgCanvas implements ICanvas {
         if (this.lineWidth !== 1) {
             this.buffer += ` stroke-width="${this.lineWidth * this.scale}"`;
         }
+        this.buffer += this.getColorRoleClassAttribute();
         this.buffer += ' fill="transparent" />\n';
     }
 
@@ -158,6 +162,7 @@ export abstract class SvgCanvas implements ICanvas {
             if (this.color.rgba !== '#000000') {
                 this.buffer += ' fill="' + this.color.rgba + '"';
             }
+            this.buffer += this.getColorRoleClassAttribute();
             this.buffer += ' style="stroke: none"/>';
         }
         this._currentPath = '';
@@ -170,6 +175,7 @@ export abstract class SvgCanvas implements ICanvas {
             if (this.lineWidth !== 1 || this.scale !== 1) {
                 s += ` stroke-width="${this.lineWidth * this.scale}"`;
             }
+            s += this.getColorRoleClassAttribute();
             s += ' style="fill: none" />';
             this.buffer += s;
         }
@@ -203,6 +209,7 @@ export abstract class SvgCanvas implements ICanvas {
         if (this.textAlign !== TextAlign.Left) {
             s += ` text-anchor="${this.getSvgTextAlignment(this.textAlign)}"`;
         }
+        s += this.getColorRoleClassAttribute();
         s += `>${SvgCanvas._escapeText(text)}</text>`;
         this.buffer += s;
     }
@@ -250,6 +257,60 @@ export abstract class SvgCanvas implements ICanvas {
             default:
                 return '';
         }
+    }
+
+    /**
+     * Determines the CSS class name identifying which {@link RenderingResources} color role
+     * is currently active on {@link color} (e.g. `at-role-mainGlyph`), so consumers can theme
+     * elements via CSS class selectors instead of matching on literal color values.
+     *
+     * @remarks
+     * This is a reference-identity check against the well-known color fields on
+     * `settings.display.resources`. Elements using a custom color (e.g. via the
+     * per-note/per-beat/... style override APIs) will not match any role and will
+     * not receive a role class, which is intentional: they no longer represent the
+     * "default" role color.
+     *
+     * This relies on {@link Color} staying a plain reference type with no value-based
+     * `equals`/`==` override in any transpilation target (TypeScript `===`, C# `==`,
+     * Kotlin `==`/`equals`). If that ever changes, colors with identical component
+     * values but different roles (e.g. `mainGlyphColor` and `scoreInfoColor`, which
+     * both default to opaque black) would collapse onto the same role class.
+     */
+    protected getColorRoleClass(): string {
+        const resources = this.settings?.display?.resources;
+        if (!resources) {
+            return '';
+        }
+        const color = this.color;
+        if (color === resources.mainGlyphColor) {
+            return 'at-role-mainGlyph';
+        }
+        if (color === resources.secondaryGlyphColor) {
+            return 'at-role-secondaryGlyph';
+        }
+        if (color === resources.staffLineColor) {
+            return 'at-role-staffLine';
+        }
+        if (color === resources.barSeparatorColor) {
+            return 'at-role-barSeparator';
+        }
+        if (color === resources.barNumberColor) {
+            return 'at-role-barNumber';
+        }
+        if (color === resources.scoreInfoColor) {
+            return 'at-role-scoreInfo';
+        }
+        return '';
+    }
+
+    /**
+     * Builds a ` class="at-role-..."` attribute fragment for the currently active color role,
+     * or an empty string if the current color does not match a known {@link RenderingResources} role.
+     */
+    protected getColorRoleClassAttribute(): string {
+        const cls = this.getColorRoleClass();
+        return cls === '' ? '' : ` class="${cls}"`;
     }
 
     public measureText(text: string) {

@@ -43,12 +43,14 @@ export class CssFontSvgCanvas extends SvgCanvas {
         centerAtPosition?: boolean
     ): void {
         const s = this.scale;
+        const roleClass = this.getColorRoleClass();
+        const groupClass = roleClass === '' ? 'at' : `at ${roleClass}`;
         if (s === 1) {
-            this.buffer += '<g transform="translate(' + x + ' ' + y + ')" class="at" ><text';
+            this.buffer += '<g transform="translate(' + x + ' ' + y + ')" class="' + groupClass + '" ><text';
         } else {
             const sx = x * s;
             const sy = y * s;
-            this.buffer += `<g transform="translate(${sx} ${sy})" class="at" ><text`;
+            this.buffer += `<g transform="translate(${sx} ${sy})" class="${groupClass}" ><text`;
         }
         const scale = s * relativeScale;
         if (scale !== 1) {
